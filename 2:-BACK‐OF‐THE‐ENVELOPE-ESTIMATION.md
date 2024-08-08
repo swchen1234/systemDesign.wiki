@@ -22,5 +22,28 @@ High availability 代表系统能够持续运作的能力，100%代表该系统h
 * Cloud providers Amazon [4], Google [5] and Microsoft [6] set their SLAs at 99.9% or above
 <img src="https://github.com/swchen1234/systemDesign/blob/main/availableNumber.png">
 
+#### An Example：Twitter Estimation
+Assumptions:
+* 300 million monthly active users.
+* 50% of users use Twitter daily.
+* Users post 2 tweets per day on average. 
+* 10% of tweets contain media.
+* Data is stored for 5 years.
+
+Estimations: \
+Query per second (QPS) estimate:
+* Daily active users (DAU) = 300 million * 50% = 150 million
+* Tweets QPS = 150 million * 2 tweets / 24 hour / 3600 seconds = ~3500 
+* PeekQPS=2*QPS=~7000
+
+We will only estimate media storage here.
+* Average tweet size:
+  - tweet_id 64 bytes 
+  - text 140 bytes
+  - media 1MB
+* Mediastorage:150million*2*10%*1MB=30TBperday
+* 5-yearmediastorage:30TB*365*5=~55PB
+
+Commonly asked back-of-the-envelope estimations: QPS, peak QPS, storage, cache, number of servers, etc. You can practice these calculations when preparing for an interview. Practice makes perfect.
 
 
