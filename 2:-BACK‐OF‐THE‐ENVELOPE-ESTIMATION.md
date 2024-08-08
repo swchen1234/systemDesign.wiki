@@ -1,0 +1,1 @@
+In a system design interview, sometimes you are asked to estimate system capacity or performance requirements using a back-of-the-envelope estimation. The following concepts should be well understood: power of two [2], latency numbers every programmer should know, and availability numbers.
