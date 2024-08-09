@@ -28,7 +28,7 @@ Consistent Hashing
 #### Data replication
 为了保证data available, 在 N 台server上保持同样的数据。N servers are chosen using the following logic: after a key is mapped to a position on the hash ring, walk clockwise from that position and choose the first N servers(不是virtual node) on the ring to store data copies.
 * N server的选择通常尽量在不同的physical server, data center, locations, etc.
-<img> data_replication
+<img src="https://github.com/swchen1234/systemDesign/blob/main/data_replication.png">
 
 #### Consistency
 Quorum consensus can guarantee consistency for both read and write operations. 
@@ -49,7 +49,7 @@ operation must wait for responses from at least R replicas.
 Versioning means treating each data modification as a new immutable version of data. 
 每次server用过数据后将updated data item写到系统 D[(server_id, version_id), ...]，当不同server同时添加data item时，依照后面的version_id不能小于前一项的原则，判断先后，这个conflict的解决在客户端发生。
 *  the [server: version] pairs in the vector clock could grow rapidly, 解决方法：设置threshold， 删掉过于久远的pair。
-<img inconsistency_resolution>
+<img src="https://github.com/swchen1234/systemDesign/blob/main/inconsistency_resolution.png">
 
 #### Handling failures
 #### Failure detection
@@ -61,7 +61,7 @@ Each node maintains a node membership list, which contains member IDs and heartb
 • Once nodes receive heartbeats, membership list is updated to the latest info.
 • If the heartbeat has not increased for more than predefined periods, the member is considered as offline.
 
-<img gossip_protocol>
+<img src="https://github.com/swchen1234/systemDesign/blob/main/gossip_protocol.png">
 如图中，Node s0 sends heartbeats that include s2’s info to a set of random nodes. Once other nodes confirm that s2’s heartbeat counter has not been updated for a long time, node s2 is marked down, and this information is propagated to other nodes.
 
 ##### 处理占时server failure
@@ -72,17 +72,18 @@ Each node maintains a node membership list, which contains member IDs and heartb
 * **A Merkle tree** is used for inconsistency detection and minimizing the amount of data transferred. Merle tree 的具体细节见书。
 
 #### System architecture diagram 
-<img consistency_design>
+<img src="https://github.com/swchen1234/systemDesign/blob/main/consistency_design.png">
 Main features of the architecture are listed as follows:
 * Clients communicate with the key-value store through simple APIs: get(key) and put(key,
 value).
 * A coordinator is a node that acts as a proxy between the client and the key-value store. • Nodes are distributed on a ring using consistent hashing.
 * The system is completely decentralized so adding and moving nodes can be automatic. • Data is replicated at multiple nodes.
 * There is no single point of failure as every node has the same set of responsibilities.
-<img node_functions>
+<img src="https://github.com/swchen1234/systemDesign/blob/main/node_functions.png">
 
 #### Write path
-<img write_path>
+<img src="https://github.com/swchen1234/systemDesign/blob/main/write_path.png">
+
 The graph explains what happens after a write request is directed to a specific node. Please note the proposed designs for write/read paths are primary based on the architecture of Cassandra.
 
 1. The write request is persisted on a commit log file. 2. Data is saved in the memory cache.
@@ -90,12 +91,13 @@ The graph explains what happens after a write request is directed to a specific 
 
 #### Read path
 * 当有read request时，先检查data是不是在memory cahce中。
-<img read_path>
+<img src="https://github.com/swchen1234/systemDesign/blob/main/read_path.png">
+
 * 如果没有的话，从disk中取。We need an efficient way to find out which SSTable contains the key => **Bloom filter**
-<img read_path2>
+<img src="https://github.com/swchen1234/systemDesign/blob/main/read_path2.png">
 
 ## Summary
-<img consistency_summary>
+<img src="https://github.com/swchen1234/systemDesign/blob/main/consistency_summary.png">
 
 
 
