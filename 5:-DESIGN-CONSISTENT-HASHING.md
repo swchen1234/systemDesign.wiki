@@ -10,9 +10,9 @@ Basic Steps:
  - 注意这里不用module了。
 * To find out which server a key is mapped to, go clockwise from the key position until the first server on the ring is found.
  - 添加/删除 a server，依照顺时针查找的原理，只有 k/n 个keys 需要被 remapped on average, where k is the number of keys, and n is the number of slots.
+<img src="https://github.com/swchen1234/systemDesign/blob/main/consistengHashing.png">
+<img src="https://github.com/swchen1234/systemDesign/blob/main/consistentHashing_adding.png">
 
-consistengHashing
-consistentHashing_adding
 
 ### Two Issues:
 * it is impossible to keep the same size of partitions on the ring for all servers considering a server can be added or removed. 
