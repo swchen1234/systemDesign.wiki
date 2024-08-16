@@ -114,4 +114,46 @@ The primary role of service discovery is to recommend the best chat server for a
 5.b. If User B is offline, a push notification is sent from push notification (PN) servers.
 6. Chat server 2 forwards the message to User B. There is a persistent WebSocket connection between User B and Chat server 2.
 
+#### Message synchronization across multiple devices
+<img chat_msgsync>
+Each device maintains a variable called cur_max_message_id, which keeps track of the latest message ID on the device. Messages that satisfy the following two conditions are considered as news messages:
+• The recipient ID is equal to the currently logged-in user ID.
+• Message ID in the key-value store is larger than cur_max_message_id .
+
+#### Small group chat flow
+<img chat_smallgroup>
+First, the message from User A is copied to each group member’s message sync queue. This design choice is good for small group chat because:
+* it simplifies message sync flow as each client only needs to check its own inbox to get new messages.
+* when the group number is small, storing a copy in each recipient’s inbox is not too expensive.
+Wechat使用的就是这种方法。这种方法只适用于小群体，对于大群体而言，storing a message copy for each member is not acceptable.
+
+On the recipient side, a recipient can receive messages from multiple users. Each recipient has an inbox (message sync queue) which contains messages from different senders. 
+
+### Online presence
+Presence servers are responsible for managing online status and communicating with clients through WebSocket. 
+#### User login
+After a WebSocket connection is built between the client and the real-time service, user A’s online status and last_active_at timestamp are saved in the KV store.
+#### User logout
+<img chat_logout>
+### User disconnection
+若简单的将user status mark为online/offline, 会引起presence indicator 变化太频繁，用户体验不好。
+=> 解决方法：Heartbeat
+若presence server在一段时间内收到heartbeat，则视其为在线。
+#### Online status fanout
+Presence servers use a publish-subscribe model, in which each friend pair maintains a channel. When User A’s online status changes, it publishes the event to three channels, channel A-B, A-C, and A-D. Those three channels are subscribed by User B, C, and D。client和server之间的联系通过real-time web socket.
+<img chat_statusfanout>
+
+同样这只适用于small group。
+
+## Step 4 - Wrap up
+* media files(e.g. photos and videos); Compression, cloud storage, and thumbnails.
+* End-to-end encryption. Only the sender and the recipient can read messages.
+* Caching messages on the client-side 可以减少data transfer between the client and server.
+* 提高load time. Slack built a geographically distributed network to cache users’ data.
+* Error Handling
+ - chat server error(If a chat server goes offline, service discovery (Zookeeper) will provide a new chat server for clients to establish new connections with.)
+ - Message resent mechanism: Retry and Queueing
+
+
+
 
