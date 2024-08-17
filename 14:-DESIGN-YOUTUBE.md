@@ -54,5 +54,39 @@ While a file is being uploaded to the original storage, the client in parallel s
 * Different streaming protocols support different video encodings and playback players. 
 * Videos are streamed from CDN directly. The edge server closest to you will deliver the video. Thus, there is very little latency。
 
+## Step 3 - Design deep dive
+### Video transcoding
+When you record a video, the device (usually a phone or camera) gives the video file a certain format. If you want the video to be played smoothly on other devices, the video must be encoded into compatible bitrates and formats. Bitrate is the rate at which bits are processed over time. A higher bitrate generally means higher video quality. High bitrate streams need more processing power and fast internet speed.
+
+**video trancoding的重要原因：**
+* Raw video consumes large amounts of storage space. An hour-long high definition video recorded at 60 frames per second can take up a few hundred GB of space.
+* Many devices and browsers only support certain types of video formats. 
+* To ensure users watch high-quality videos while maintaining smooth playback, it is a good idea to deliver higher resolution video to users who have high network bandwidth and lower resolution video to users who have low bandwidth.
+* Network conditions can change, especially on mobile devices. To ensure a video is played continuously, switching video quality automatically or manually based on network conditions is essential for smooth user experience.
+
+**most of the encoding formats contain two parts：**
+* Container: This is like a basket that contains the video file, audio, and metadata. You can tell the container format by the file extension, such as .avi, .mov, or .mp4.
+* Codecs: These are compression and decompression algorithms aim to reduce the video size while preserving the video quality. 
+
+### Directed acyclic graph (DAG) model
+different content creators may have different video processing requirements. To support different video processing pipelines and maintain high parallelism, it is important to add some level of abstraction and let client programmers define what tasks to execute. For example, Facebook’s streaming video engine uses a directed acyclic graph (DAG) programming model, which defines tasks in stages so they can be executed sequentially or parallelly.
+<img youtube_DAG>
+
+### Video transcoding architecture
+<img youtube_transcoding>
+细节过于复杂，请见原书。
+
+### Error handling
+细节过于复杂，请见原书。
+
+## Step 4 - Wrap up
+additional points:
+* Scale the API tier
+* Scale the database
+* Live streaming
+ - Live streaming has a higher latency requirement, so it might need a different streaming protocol.
+ - Live streaming has a lower requirement for parallelism because small chunks of data are already processed in real-time.
+ - Live streaming requires different sets of error handling. Any error handling that takes too much time is not acceptable.
+* video takedowns:不好的违法的video要下架。
 
 
